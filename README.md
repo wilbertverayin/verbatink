@@ -1,4 +1,6 @@
-# ScribeSpeak Cordova (quasar-speech-to-text-cordova)
+# Verbatink
+
+Based on [quasar-speech-to-text-cordova](https://github.com/patrickmonteiro/quasar-speech-to-text-cordova) by Patrick Monteiro.
 
 This app allows you to have a "speech" of a text, and allows you to capture a "speech" and convert it to text.
 

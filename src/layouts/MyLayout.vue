@@ -6,15 +6,17 @@
           flat
           dense
           round
+          aria-label="Toggle menu"
           @click="leftDrawerOpen = !leftDrawerOpen"
         >
           <q-icon name="menu" />
         </q-btn>
-        <q-toolbar-title>
-          ScribeSpeak
+        <q-toolbar-title class="row items-center no-wrap">
+          <img src="statics/icons/favicon.svg" alt="" width="28" height="28" class="q-mr-sm">
+          Verbatink
         </q-toolbar-title>
 
-        <div>ScribeSpeak v{{ version }}</div>
+        <div>v{{ version }}</div>
       </q-toolbar>
     </q-header>
 

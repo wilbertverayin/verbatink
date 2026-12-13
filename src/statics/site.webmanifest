@@ -1,0 +1,15 @@
+{
+  "name": "Verbatink",
+  "short_name": "Verbatink",
+  "description": "Speech to text and text to speech notes in your browser.",
+  "start_url": "../",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#F5F1E8",
+  "theme_color": "#2BB3A3",
+  "icons": [
+    { "src": "icons/icon-192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512x512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
