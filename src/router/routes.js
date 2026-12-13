@@ -1,13 +1,7 @@
 
 const routes = [
-  {
-    path: '/',
-    component: () => import('layouts/MyLayout.vue'),
-    children: [
-      { path: '', component: () => import('pages/Index.vue') },
-      { path: '/notes', component: () => import('pages/Notes.vue') }
-    ]
-  }
+  { path: '/', component: () => import('pages/Editor.vue') },
+  { path: '/notes', redirect: '/' }
 ]
 
 // Always leave this as last one

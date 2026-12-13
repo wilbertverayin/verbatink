@@ -1,54 +1,26 @@
-'use strict'
-
 import { Notify } from 'quasar'
-
-const closeBtn = '✖'
-
-/**
- * Usage for notify plugin
- *
- * Add to quasar.conf.js
- *  plugins: ['freedom-notify]
- *
- * @example
- * this.$notify.success('successfully-created')
- */
 
 export default ({ Vue }) => {
   Notify.setDefaults({
-    position: 'top-right',
-    timeout: 5000,
+    position: 'top',
+    timeout: 2500,
     textColor: 'white'
   })
 
   const notifyHandlers = {
-    success: (message) => Notify.create({
-      color: 'positive',
+    success: (message) => Notify.create({ color: 'primary', icon: 'check', message }),
+    error: (message) => Notify.create({ color: 'negative', icon: 'error_outline', message, timeout: 6000 }),
+    undo: (message, handler) => Notify.create({
+      color: 'primary',
       message,
-      closeBtn
-    }),
-    error: (message) => Notify.create({
-      color: 'negative',
-      message,
-      closeBtn
-    }),
-    warning: (message) => Notify.create({
-      color: 'warning',
-      message,
-      closeBtn
-    }),
-    info: (message) => Notify.create({
-      color: 'info',
-      message,
-      closeBtn
+      timeout: 6000,
+      actions: [{ label: 'Undo', color: 'white', handler }]
     })
   }
 
-  Object.defineProperties(Vue.prototype, {
-    $notify: {
-      get () {
-        return notifyHandlers
-      }
+  Object.defineProperty(Vue.prototype, '$notify', {
+    get () {
+      return notifyHandlers
     }
   })
 }
