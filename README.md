@@ -1,4 +1,4 @@
-# ScribeSpeak
+# Verbatink
 
 Based on [quasar-speech-to-text-cordova](https://github.com/patrickmonteiro/quasar-speech-to-text-cordova) by Patrick Monteiro.
 

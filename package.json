@@ -1,13 +1,13 @@
 {
-  "name": "scribespeak",
+  "name": "verbatink",
   "version": "0.0.1",
   "description": "Speech to text and text to speech notes app",
-  "productName": "ScribeSpeak",
+  "productName": "Verbatink",
   "cordovaId": "com.scribespeak.quasar",
   "capacitorId": "",
   "author": "Wilbert Verayin <wilbertverayin@gmail.com>",
   "private": true,
-  "homepage": "https://wilbertverayin.com/scribespeak",
+  "homepage": "https://wilbertverayin.com/verbatink",
   "scripts": {
     "predeploy": "quasar build",
     "deploy": "gh-pages -d dist",
