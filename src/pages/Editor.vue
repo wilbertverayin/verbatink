@@ -3,7 +3,9 @@
     <q-header class="vb-header">
       <q-toolbar class="vb-toolbar">
         <img class="vb-logo" src="statics/icons/favicon.svg" alt="" width="32" height="32">
-        <q-toolbar-title class="vb-wordmark">Verbatink</q-toolbar-title>
+        <q-toolbar-title class="vb-wordmark">
+          <span :class="{ 'gt-xs': hasText }">Verbatink</span>
+        </q-toolbar-title>
         <q-btn
           v-if="hasText"
           flat
@@ -13,6 +15,16 @@
           title="Clear page"
           @click="clearPage"
         />
+        <q-btn
+          v-if="hasText"
+          flat
+          no-caps
+          icon="note_add"
+          aria-label="New note"
+          @click="newNote"
+        >
+          <span class="gt-xs q-ml-sm">New</span>
+        </q-btn>
         <q-btn
           v-if="hasText"
           flat
@@ -175,7 +187,7 @@
 
 <script>
 import { copyToClipboard, date } from 'quasar'
-import { loadNotes, saveNote, deleteNote, restoreNote, loadDraft, saveDraft } from '../notes'
+import { loadNotes, saveNote, deleteNote, loadDraft, saveDraft } from '../notes'
 
 let blockCount = 0
 const makeBlock = (text = '', fresh = false) => ({ id: `b${Date.now().toString(36)}${blockCount++}`, text, fresh })
@@ -217,6 +229,10 @@ export default {
     },
     isEmpty () {
       return !this.blocks.length && !this.listening
+    },
+    isDirty () {
+      const current = this.notes.find(note => note.uid === this.noteId)
+      return this.hasText && (!current || current.text !== this.text)
     },
     filteredNotes () {
       const query = (this.query || '').trim().toLowerCase()
@@ -282,24 +298,49 @@ export default {
       const [removed] = this.blocks.splice(index, 1)
       this.$notify.undo('Block removed', () => this.blocks.splice(index, 0, removed))
     },
-    clearPage () {
-      const previous = { blocks: this.blocks, noteId: this.noteId }
+    confirm (title, message, okLabel) {
+      return new Promise((resolve) => {
+        this.$q.dialog({
+          title,
+          message,
+          class: 'vb-dialog',
+          cancel: { flat: true, noCaps: true, label: 'Cancel', color: 'accent' },
+          ok: { unelevated: true, noCaps: true, label: okLabel, color: 'negative' }
+        })
+          .onOk(() => resolve(true))
+          .onCancel(() => resolve(false))
+      })
+    },
+    resetPage () {
       this.stopReading()
       this.blocks = []
       this.noteId = null
-      this.$notify.undo('Page cleared', () => Object.assign(this, previous))
     },
-    save () {
+    async clearPage () {
+      const confirmed = await this.confirm('Clear this page?', 'Everything on this page will be removed. Saved notes are not affected.', 'Clear page')
+      if (!confirmed) return
+      this.resetPage()
+      this.$notify.success('Page cleared')
+    },
+    storeNote () {
       const note = saveNote({ id: this.noteId, text: this.text })
       this.noteId = note.uid
       this.notes = loadNotes()
+    },
+    save () {
+      this.storeNote()
       this.$notify.success('Saved to notes')
+    },
+    newNote () {
+      const saved = this.isDirty
+      if (saved) this.storeNote()
+      this.resetPage()
+      this.$notify.success(saved ? 'Saved. Started a new note' : 'Started a new note')
     },
     openNote (note) {
       if (this.$q.screen.lt.md) this.notesOpen = false
       if (note.uid === this.noteId) return
-      const current = this.notes.find(saved => saved.uid === this.noteId)
-      const unsaved = this.hasText && (!current || current.text !== this.text)
+      const unsaved = this.isDirty
       const previous = { blocks: this.blocks, noteId: this.noteId }
       this.stopReading()
       this.blocks = splitText(note.text).map(text => makeBlock(text))
@@ -308,14 +349,14 @@ export default {
         this.$notify.undo('Opened a saved note', () => Object.assign(this, previous))
       }
     },
-    removeNote (note) {
-      const removed = deleteNote(note.uid)
+    async removeNote (note) {
+      const preview = note.text.length > 60 ? `${note.text.slice(0, 60)}…` : note.text
+      const confirmed = await this.confirm('Delete this note?', `"${preview}" will be deleted from this browser.`, 'Delete')
+      if (!confirmed) return
+      deleteNote(note.uid)
       this.notes = loadNotes()
       if (this.noteId === note.uid) this.noteId = null
-      this.$notify.undo('Note deleted', () => {
-        restoreNote(removed)
-        this.notes = loadNotes()
-      })
+      this.$notify.success('Note deleted')
     },
     copy (text) {
       copyToClipboard(text)

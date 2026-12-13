@@ -64,7 +64,8 @@ module.exports = function (ctx) {
       // Quasar plugins
       plugins: [
         'LocalStorage',
-        'Notify'
+        'Notify',
+        'Dialog'
       ]
     },
 
@@ -123,7 +124,7 @@ module.exports = function (ctx) {
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#F5F1E8',
-        theme_color: '#14403A',
+        theme_color: '#2BB3A3',
         icons: [
           {
             'src': 'statics/icons/icon-192x192.png',

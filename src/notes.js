@@ -24,12 +24,6 @@ export function deleteNote (id) {
   return removed
 }
 
-export function restoreNote (note) {
-  const all = readAll()
-  all[note.uid] = note
-  LocalStorage.set(NOTES_KEY, all)
-}
-
 export const loadDraft = () => LocalStorage.getItem(DRAFT_KEY) || { blocks: [], noteId: null }
 
 export const saveDraft = (draft) => LocalStorage.set(DRAFT_KEY, draft)

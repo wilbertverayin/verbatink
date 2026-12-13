@@ -2,19 +2,20 @@ import { Notify } from 'quasar'
 
 export default ({ Vue }) => {
   Notify.setDefaults({
-    position: 'top',
+    position: 'bottom-right',
     timeout: 2500,
-    textColor: 'white'
+    textColor: 'white',
+    classes: 'vb-toast'
   })
 
   const notifyHandlers = {
-    success: (message) => Notify.create({ color: 'primary', icon: 'check', message }),
+    success: (message) => Notify.create({ color: 'dark', icon: 'check_circle', message }),
     error: (message) => Notify.create({ color: 'negative', icon: 'error_outline', message, timeout: 6000 }),
     undo: (message, handler) => Notify.create({
-      color: 'primary',
+      color: 'dark',
       message,
       timeout: 6000,
-      actions: [{ label: 'Undo', color: 'white', handler }]
+      actions: [{ label: 'Undo', color: 'secondary', noCaps: true, handler }]
     })
   }
 
