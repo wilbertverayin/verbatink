@@ -145,7 +145,7 @@
       </q-page>
     </q-page-container>
 
-    <q-footer class="vb-dock">
+    <q-footer class="vb-dock" :value="!typingOnTouch">
       <div class="vb-dock__inner">
         <q-btn
           flat
@@ -216,6 +216,7 @@ export default {
       listening: false,
       interim: '',
       speakingId: null,
+      typingOnTouch: false,
       speechSupported: this.$speechToText.supported,
       ttsSupported: this.$speech.supported
     }
@@ -248,11 +249,23 @@ export default {
     blocks: { deep: true, handler: 'persistDraft' },
     noteId: 'persistDraft'
   },
+  mounted () {
+    document.addEventListener('focusin', this.trackTyping)
+    document.addEventListener('focusout', this.trackTyping)
+  },
   beforeDestroy () {
+    document.removeEventListener('focusin', this.trackTyping)
+    document.removeEventListener('focusout', this.trackTyping)
     this.$speechToText.stop()
     this.$speech.stop()
   },
   methods: {
+    trackTyping () {
+      setTimeout(() => {
+        const field = document.activeElement
+        this.typingOnTouch = this.$q.platform.has.touch && Boolean(field) && ['TEXTAREA', 'INPUT'].includes(field.tagName)
+      })
+    },
     persistDraft () {
       saveDraft({ blocks: this.blocks.map(block => block.text), noteId: this.noteId })
     },
