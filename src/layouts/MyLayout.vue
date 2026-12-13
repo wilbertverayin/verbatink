@@ -6,6 +6,7 @@
           flat
           dense
           round
+          aria-label="Toggle menu"
           @click="leftDrawerOpen = !leftDrawerOpen"
         >
           <q-icon name="menu" />

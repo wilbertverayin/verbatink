@@ -1,13 +1,13 @@
 {
   "name": "scribespeak",
   "version": "0.0.1",
-  "description": "A Quasar Framework app",
+  "description": "Speech to text and text to speech notes app",
   "productName": "ScribeSpeak",
   "cordovaId": "com.scribespeak.quasar",
   "capacitorId": "",
   "author": "Wilbert Verayin <wilbertverayin@gmail.com>",
   "private": true,
-  "homepage": "https://wilbertverayin.github.io/scribespeak",
+  "homepage": "https://wilbertverayin.com/scribespeak",
   "scripts": {
     "predeploy": "quasar build",
     "deploy": "gh-pages -d dist",
@@ -16,10 +16,8 @@
   },
   "dependencies": {
     "@quasar/extras": "^1.0.0",
-    "axios": "^0.18.1",
     "quasar": "^1.0.0",
-    "v-clipboard": "^2.2.2",
-    "vue-i18n": "^8.0.0"
+    "v-clipboard": "^2.2.2"
   },
   "devDependencies": {
     "@quasar/app": "^1.0.0",
@@ -36,6 +34,6 @@
     "yarn": ">= 1.6.0"
   },
   "browserslist": [
-    "last 1 version, not dead, ie >= 11"
+    "last 1 version, not dead"
   ]
 }

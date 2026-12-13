@@ -30,6 +30,7 @@
         <div class="col-3">
           <q-btn
             icon="play_arrow"
+            aria-label="Read text aloud"
             class="full-width"
             color="green"
             @click="readText()"
@@ -38,6 +39,7 @@
         <div class="col-3">
           <q-btn
             icon="save"
+            aria-label="Save note"
             class="full-width"
             color="teal"
             @click="saveNote()"
@@ -46,6 +48,7 @@
         <div class="col-3">
           <q-btn
             icon="stop"
+            aria-label="Stop recording"
             class="full-width"
             color="red"
             @click="stopRecording()"
@@ -54,6 +57,7 @@
         <div class="col-3">
           <q-btn
             icon="mic"
+            aria-label="Start recording"
             :disabled="isRecording"
             class="full-width"
             color="primary"
@@ -119,7 +123,8 @@ export default {
         await this.$speechToText.start(this.append)
         this.refreshComponent()
       } catch (error) {
-        this.$notify.error(error)
+        this.setIsRecording(false)
+        this.$notify.error(error.message || String(error))
       }
     },
     stopRecording () {

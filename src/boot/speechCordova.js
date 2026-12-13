@@ -48,80 +48,79 @@ export default async ({ Vue }) => {
     })
   }
 
+  let recognition = null
+
+  const requestMicrophone = () => {
+    return new Promise((resolve, reject) => {
+      if (!Platform.is.cordova) {
+        resolve()
+        return
+      }
+      cordova.plugins.diagnostic.requestMicrophoneAuthorization((status) => {
+        if (status === cordova.plugins.diagnostic.permissionStatus.GRANTED) {
+          resolve()
+        } else {
+          reject(new Error('Microphone permission was not granted'))
+        }
+      }, reject)
+    })
+  }
+
   Vue.prototype.$speechToText = {
     start: (callback) => {
       return new Promise((resolve, reject) => {
-        let SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
-        let recognition = SpeechRecognition ? new SpeechRecognition() : false
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
+        if (!SpeechRecognition) {
+          reject(new Error('Speech recognition is not supported in this browser'))
+          return
+        }
+
+        if (recognition) {
+          recognition.abort()
+        }
+        const instance = new SpeechRecognition()
+        recognition = instance
         let text = ''
 
-        if (Platform.is.cordova) {
-          cordova.plugins.diagnostic.requestMicrophoneAuthorization(function (status) {
-            if (status === cordova.plugins.diagnostic.permissionStatus.GRANTED) {
-              Loading.show({
-                delay: 0,
-                spinner: QSpinnerAudio, // ms,
-                backgroundColor: 'primary'
-              })
-              window.TTS.speak({
-                text: text,
-                locale: lang,
-                rate: 0.60
-              }, () => {
-                Loading.hide()
-                setTimeout(() => {
-                  resolve(true)
-                }, 400)
-              }, (reason) => {
-                reject(reason)
-              })
-            }
-          }, function (error) {
-            reject(error)
-            console.error(error)
-          })
-        }
-
-        setTimeout(() => {
-          recognition.lang = lang
-          recognition.continuous = true
-          recognition.start()
-        }, 400)
-
-        recognition.onresult = (event) => {
-          let current = event.resultIndex
-          let transcript = event.results[current][0].transcript
+        instance.lang = lang
+        instance.continuous = true
+        instance.onresult = (event) => {
+          const transcript = event.results[event.resultIndex][0].transcript
           text += transcript
-          console.log('onresult', transcript)
-
           callback(transcript)
           resolve(text)
-          // Notify.create({
-          //   color: 'positive',
-          //   message: 'Text: ' + text,
-          //   closeBtn: '✖'
-          // })
         }
-        recognition.onspeechend = () => {
-          console.log('onspeechend', text)
+        instance.onerror = (event) => {
+          reject(new Error(event.error))
         }
-        recognition.onend = () => {
-          console.log('onend', text)
+        instance.onend = () => {
+          if (recognition === instance) {
+            recognition = null
+          }
+          resolve(text)
         }
+
+        requestMicrophone()
+          .then(() => {
+            setTimeout(() => {
+              if (recognition !== instance) {
+                return
+              }
+              try {
+                instance.start()
+              } catch (error) {
+                reject(error)
+              }
+            }, 400)
+          })
+          .catch(reject)
       })
     },
     stop: () => {
-      let SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
-      let recognition = SpeechRecognition ? new SpeechRecognition() : false
-
-      recognition.stop()
-    }
-  }
-
-  Vue.prototype.$clipboardCopy = (text) => {
-    const clipboard = cordova ? cordova.plugins.clipboard : {}
-    return () => {
-      clipboard.copy && clipboard(text)
+      if (recognition) {
+        recognition.stop()
+        recognition = null
+      }
     }
   }
 }

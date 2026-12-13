@@ -12,11 +12,11 @@
             </q-item-label>
             <q-item-label caption class="text-center row">
               <div class="col-6">
-                <q-btn v-if="!note.editMode" size="sm" class="q-ml-xs" round icon="edit" color="blue" @click="editText(note)" />
-                <q-btn v-else round size="sm" class="q-ml-xs" icon="save" color="teal" @click="saveNote(note)" />
-                <q-btn round size="sm" class="q-ml-xs" icon="play_arrow" color="green" @click="readText(note.text)" />
-                <q-btn round size="sm" class="q-ml-xs" icon="delete" color="red" @click="deleteNote(note)" />
-                <q-btn round size="sm" class="q-ml-xs" icon="file_copy" color="purple" v-clipboard="note.text" :key="currentKey+1" @click="showCopied"/>
+                <q-btn v-if="!note.editMode" size="sm" class="q-ml-xs" round icon="edit" aria-label="Edit note" color="blue" @click="editText(note)" />
+                <q-btn v-else round size="sm" class="q-ml-xs" icon="save" aria-label="Save note" color="teal" @click="saveNote(note)" />
+                <q-btn round size="sm" class="q-ml-xs" icon="play_arrow" aria-label="Read note aloud" color="green" @click="readText(note.text)" />
+                <q-btn round size="sm" class="q-ml-xs" icon="delete" aria-label="Delete note" color="red" @click="deleteNote(note)" />
+                <q-btn round size="sm" class="q-ml-xs" icon="file_copy" aria-label="Copy note" color="purple" v-clipboard="note.text" :key="currentKey+1" @click="showCopied"/>
               </div>
               <div class="col-6">
                 <span v-text="formatDate(note)" />&nbsp;
@@ -33,7 +33,6 @@
 
 <script>
 import { LocalStorage, date } from 'quasar'
-import _ from 'lodash'
 
 const appKey = 'SCRIBESPEAK_NOTES'
 export default {
@@ -49,12 +48,16 @@ export default {
   },
   computed: {
     hasNotes () {
-      return !_.isEmpty(this.notes)
+      return Object.keys(this.notes || {}).length > 0
     }
   },
   methods: {
     loadNotes () {
-      this.notes = LocalStorage.getItem(appKey)
+      const notes = LocalStorage.getItem(appKey) || {}
+      Object.values(notes).forEach((note) => {
+        note.editMode = false
+      })
+      this.notes = notes
     },
     saveNote (note) {
       const allNotes = LocalStorage.getItem(appKey) || {}
