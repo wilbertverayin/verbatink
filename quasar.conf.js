@@ -25,8 +25,7 @@ module.exports = function (ctx) {
       // 'themify',
       // 'roboto-font-latin-ext', // this or either 'roboto-font', NEVER both!
 
-      'roboto-font', // optional, you are not bound to it
-      'material-icons' // optional, you are not bound to it
+      'material-icons'
     ],
 
     // https://quasar.dev/quasar-cli/quasar-conf-js#Property%3A-framework
@@ -45,7 +44,6 @@ module.exports = function (ctx) {
 
       components: [
         'QLayout',
-        'QCard',
         'QHeader',
         'QFooter',
         'QDrawer',
@@ -55,14 +53,8 @@ module.exports = function (ctx) {
         'QToolbarTitle',
         'QBtn',
         'QIcon',
-        'QList',
-        'QItem',
-        'QItemSection',
-        'QItemLabel',
-        'QPageSticky',
-        'QSpinnerBars',
-        'QToggle',
-        'QInput'
+        'QInput',
+        'QBadge'
       ],
 
       directives: [
@@ -72,7 +64,8 @@ module.exports = function (ctx) {
       // Quasar plugins
       plugins: [
         'LocalStorage',
-        'Notify'
+        'Notify',
+        'Dialog'
       ]
     },
 
