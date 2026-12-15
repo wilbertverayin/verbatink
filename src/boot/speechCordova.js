@@ -80,6 +80,11 @@ export default ({ Vue }) => {
       if (recognition) {
         recognition.stop()
       }
+    },
+    abort () {
+      if (recognition) {
+        recognition.abort()
+      }
     }
   }
 

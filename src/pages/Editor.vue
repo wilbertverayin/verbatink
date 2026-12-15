@@ -215,6 +215,7 @@ export default {
       query: '',
       listening: false,
       interim: '',
+      dictationSession: 0,
       speakingId: null,
       typingOnTouch: false,
       speechSupported: this.$speechToText.supported,
@@ -277,22 +278,35 @@ export default {
       this.stopReading()
       this.interim = ''
       this.listening = true
+      // Results from a cancelled session must not land on the page that replaced it.
+      const session = ++this.dictationSession
+      const current = () => session === this.dictationSession
       this.$speechToText.start({
-        onInterim: (text) => { this.interim = text },
+        onInterim: (text) => { if (current()) this.interim = text },
         onFinal: (text) => {
+          if (!current()) return
           this.interim = ''
           if (text) this.pushBlock(text)
         },
         onEnd: () => {
+          if (!current()) return
           if (this.interim) this.pushBlock(this.interim)
           this.interim = ''
           this.listening = false
         },
         onError: (error) => {
+          if (!current()) return
           this.listening = false
           this.$notify.error(error.message)
         }
       })
+    },
+    cancelDictation () {
+      if (!this.listening) return
+      this.dictationSession++
+      this.interim = ''
+      this.listening = false
+      this.$speechToText.abort()
     },
     pushBlock (text) {
       const block = makeBlock(capitalize(text), true)
@@ -333,6 +347,7 @@ export default {
       })
     },
     resetPage () {
+      this.cancelDictation()
       this.stopReading()
       this.blocks = []
       this.noteId = null
@@ -364,6 +379,7 @@ export default {
       // Save unsaved work first, as New does: an undo toast alone loses it once the toast times out.
       const saved = this.isDirty
       if (saved) this.storeNote()
+      this.cancelDictation()
       this.stopReading()
       this.blocks = splitText(note.text).map(text => makeBlock(text))
       this.noteId = note.uid
