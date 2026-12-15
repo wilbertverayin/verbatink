@@ -308,8 +308,16 @@ export default {
       })
     },
     removeBlock (index) {
-      const [removed] = this.blocks.splice(index, 1)
-      this.$notify.undo('Block removed', () => this.blocks.splice(index, 0, removed))
+      const list = this.blocks
+      const previousId = index > 0 ? list[index - 1].id : null
+      const [removed] = list.splice(index, 1)
+      this.$notify.undo('Block removed', () => {
+        // Skip if the page was replaced (new note, cleared, other note opened) since the removal.
+        if (this.blocks !== list || list.includes(removed)) return
+        const previousIndex = previousId ? list.findIndex(block => block.id === previousId) : -1
+        const at = previousIndex >= 0 ? previousIndex + 1 : Math.min(index, list.length)
+        list.splice(at, 0, removed)
+      })
     },
     confirm (title, message, okLabel) {
       return new Promise((resolve) => {
