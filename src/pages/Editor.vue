@@ -361,14 +361,13 @@ export default {
     openNote (note) {
       if (this.$q.screen.lt.md) this.notesOpen = false
       if (note.uid === this.noteId) return
-      const unsaved = this.isDirty
-      const previous = { blocks: this.blocks, noteId: this.noteId }
+      // Save unsaved work first, as New does: an undo toast alone loses it once the toast times out.
+      const saved = this.isDirty
+      if (saved) this.storeNote()
       this.stopReading()
       this.blocks = splitText(note.text).map(text => makeBlock(text))
       this.noteId = note.uid
-      if (unsaved) {
-        this.$notify.undo('Opened a saved note', () => Object.assign(this, previous))
-      }
+      if (saved) this.$notify.success('Saved your page. Opened the note')
     },
     async removeNote (note) {
       const preview = note.text.length > 60 ? `${note.text.slice(0, 60)}…` : note.text
